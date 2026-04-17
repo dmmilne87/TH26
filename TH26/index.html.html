@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>TH26</title>
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TH26">
+<meta name="theme-color" content="#1a5c45">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --jade:#1a5c45;--jade-light:#2a7a5e;--jade-pale:#e8f2ee;--jade-mid:#4a9a7a;
+    --gold:#c9983a;--gold-light:#f0c96a;--gold-pale:#fdf6e8;
+    --cream:#faf7f0;--text-dark:#1a1a14;--text-mid:#4a4a3a;--text-muted:#8a8a7a;
+    --border:rgba(26,92,69,0.15);--border-strong:rgba(26,92,69,0.3);--bg:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text-dark);min-height:100vh;font-size:15px;line-height:1.5;}
+  .app-header{background:var(--jade);position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.18);}
+  .header-inner{display:flex;align-items:center;justify-content:space-between;padding:13px 18px 9px;}
+  .app-title{font-family:'DM Sans',sans-serif;font-size:28px;color:var(--gold-light);letter-spacing:.02em;font-weight:400;}
+  .app-sub{font-size:12px;color:rgba(240,201,106,.6);letter-spacing:.1em;text-transform:uppercase;margin-top:2px;}
+  .icon-nav{display:flex;overflow-x:auto;background:var(--jade);border-top:1px solid rgba(255,255,255,.08);padding:5px 8px 7px;gap:2px;scrollbar-width:none;}
+  .icon-nav::-webkit-scrollbar{display:none;}
+  .bnav{background:rgba(0,0,0,.15);display:flex;align-items:stretch;border-top:1px solid rgba(255,255,255,.1);overflow-x:auto;scrollbar-width:none;}
+  .bnav::-webkit-scrollbar{display:none;}
+  .bn{flex:1 1 0;min-width:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;padding:7px 3px;color:rgba(240,201,106,.45);transition:background .15s,color .15s;}
+  .bn.active{color:var(--gold-light);background:rgba(255,255,255,.12);}
+  .bn:hover{color:var(--gold-light);}
+  .bn-i{font-size:17px;line-height:1;}
+  .bn-l{font-family:'DM Sans',sans-serif;font-size:8.5px;font-weight:500;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;}
+  .icon-nav{padding:6px 14px 7px;align-items:center;justify-content:flex-start;gap:12px;}
+  .back-btn{background:none;border:none;color:var(--gold-light);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;padding:4px 0;}
+  .back-title{font-family:'Playfair Display',serif;font-size:14px;color:rgba(240,201,106,.7);font-style:italic;}
+  .main{padding:18px 15px 60px;max-width:600px;margin:0 auto;}
+  .section{display:none;}.section.active{display:block;}
+  .sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:9px;border-bottom:1px solid var(--border-strong);}
+  .sec-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--jade);font-weight:600;}
+  .deco{height:3px;background:linear-gradient(to right,var(--jade),var(--gold),var(--jade));border-radius:2px;margin-bottom:16px;opacity:.38;}
+  .card{background:var(--bg);border-radius:12px;border:1px solid var(--border);padding:14px 15px;margin-bottom:11px;}
+  .list-cat{font-size:10.5px;font-weight:500;color:var(--jade);letter-spacing:.08em;text-transform:uppercase;padding:10px 0 5px;border-bottom:1px solid var(--border);}
+  .list-cat:first-child{padding-top:2px;}
+  .li{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--border);transition:opacity .25s;}
+  .li:last-child{border-bottom:none;}
+  .li.done{opacity:.38;}
+  .li.done .li-txt{text-decoration:line-through;color:var(--text-muted);}
+  .chk{width:19px;height:19px;border:2px solid var(--jade-mid);border-radius:50%;appearance:none;-webkit-appearance:none;cursor:pointer;flex-shrink:0;position:relative;background:#fff;transition:background .2s,border-color .2s;}
+  .chk:checked{background:var(--jade);border-color:var(--jade);}
+  .chk:checked::after{content:'';position:absolute;left:3px;top:1px;width:8px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);}
+  .li-txt{flex:1;font-size:13.5px;color:var(--text-dark);}
+  .li-del{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:14px;padding:2px 4px;opacity:0;transition:opacity .15s;line-height:1;}
+  .li:hover .li-del,.li:active .li-del{opacity:1;}
+  .add-row{display:flex;gap:8px;margin-top:12px;}
+  .add-in{flex:1;padding:9px 13px;border:1px solid var(--border-strong);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13.5px;background:var(--cream);color:var(--text-dark);outline:none;}
+  .add-in:focus{border-color:var(--jade-mid);}
+  .add-btn{background:var(--jade);color:var(--gold-light);border:none;border-radius:8px;padding:9px 15px;font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap;}
+  .add-btn:hover{background:var(--jade-light);}
+  .copy-btn{background:var(--gold-pale);color:var(--jade);border:1px solid var(--gold);border-radius:8px;padding:7px 13px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;}
+  .cc{background:var(--bg);border-radius:12px;border:1px solid var(--border);padding:12px 15px;margin-bottom:8px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .cc-name{font-weight:500;font-size:13.5px;color:var(--text-dark);margin-bottom:2px;}
+  .cc-det{font-size:13px;color:var(--jade);font-weight:500;}
+  .cc-note{font-size:11.5px;color:var(--text-muted);margin-top:2px;}
+  .cc-del{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:14px;opacity:0;transition:opacity .15s;padding:2px;}
+  .cc:hover .cc-del,.cc:active .cc-del{opacity:1;}
+  .ib{background:var(--bg);border-radius:12px;border:1px solid var(--border);padding:13px 15px;margin-bottom:11px;}
+  .ib-title{font-family:'Playfair Display',serif;font-size:13.5px;color:var(--jade);font-weight:600;margin-bottom:9px;padding-bottom:7px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .ir{display:flex;gap:9px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;}
+  .ir:last-child{border-bottom:none;}
+  .ir-lbl{color:var(--text-muted);font-weight:500;min-width:105px;flex-shrink:0;}
+  .ir-val{color:var(--text-dark);flex:1;}
+  .ag{background:var(--bg);border-radius:12px;border:1px solid var(--border);padding:14px 15px;margin-bottom:11px;}
+  .ag-title{font-family:'Playfair Display',serif;font-size:13.5px;color:var(--jade);font-weight:600;margin-bottom:9px;}
+  .ai{display:flex;gap:7px;padding:5px 0;font-size:12.5px;color:var(--text-mid);border-bottom:1px solid var(--border);line-height:1.55;}
+  .ai:last-child{border-bottom:none;}
+  .ai-bul{color:var(--gold);font-size:9px;margin-top:4px;flex-shrink:0;}
+  .notes-ta{width:100%;min-height:220px;border:1px solid var(--border-strong);border-radius:12px;padding:15px;font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--text-dark);background:var(--bg);resize:vertical;outline:none;line-height:1.7;}
+  .notes-ta:focus{border-color:var(--jade-mid);}
+  .notes-bot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;}
+  .save-hint{font-size:11.5px;color:var(--text-muted);}
+  .save-btn{background:var(--jade);color:var(--gold-light);border:none;border-radius:8px;padding:9px 19px;font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:500;cursor:pointer;}
+  .portal-c{background:var(--jade);border-radius:14px;padding:26px 22px;text-align:center;margin-bottom:14px;}
+  .portal-t{font-family:'Playfair Display',serif;color:var(--gold-light);font-size:19px;margin-bottom:7px;}
+  .portal-d{color:rgba(240,201,106,.7);font-size:12.5px;margin-bottom:18px;line-height:1.6;}
+  .portal-a{display:inline-block;background:var(--gold);color:#1a1a14;text-decoration:none;font-weight:500;padding:11px 26px;border-radius:8px;font-size:13.5px;}
+  .mb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.44);z-index:200;padding:20px;align-items:center;justify-content:center;}
+  .mb.open{display:flex;}
+  .modal{background:var(--cream);border-radius:16px;padding:22px;width:100%;max-width:400px;}
+  .modal-t{font-family:'Playfair Display',serif;color:var(--jade);font-size:17px;margin-bottom:14px;}
+  .mf{margin-bottom:11px;}
+  .ml{display:block;font-size:10.5px;color:var(--text-muted);font-weight:500;margin-bottom:3px;text-transform:uppercase;letter-spacing:.06em;}
+  .mi{width:100%;padding:9px 11px;border:1px solid var(--border-strong);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13.5px;background:#fff;color:var(--text-dark);outline:none;}
+  .mi:focus{border-color:var(--jade-mid);}
+  .ma{display:flex;gap:9px;margin-top:16px;}
+  .mc{flex:1;background:none;border:1px solid var(--border-strong);border-radius:8px;padding:9px;font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--text-mid);cursor:pointer;}
+  .ms{flex:2;background:var(--jade);border:none;border-radius:8px;padding:9px;font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:500;color:var(--gold-light);cursor:pointer;}
+  .empty{text-align:center;padding:26px 14px;color:var(--text-muted);font-size:12.5px;}
+  .empty-i{font-size:24px;margin-bottom:7px;opacity:.45;}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--jade);color:var(--gold-light);padding:9px 18px;border-radius:24px;font-size:12.5px;font-weight:500;z-index:500;transition:transform .3s;pointer-events:none;white-space:nowrap;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  .sync-dot{width:7px;height:7px;border-radius:50%;background:#888;display:inline-block;margin-left:8px;vertical-align:middle;transition:background .4s;}
+  .sync-dot.ok{background:#4caf50;}
+  .sync-dot.err{background:#e53935;}
+  .sync-dot.busy{background:var(--gold);}
+  .clocks-row{display:flex;align-items:stretch;background:var(--jade);border-radius:14px;margin-bottom:10px;overflow:hidden;}
+  .clock-card{flex:1;padding:14px 12px;text-align:center;}
+  .clock-divider{width:1px;background:rgba(255,255,255,.15);margin:12px 0;}
+  .clock-label{font-size:11px;font-weight:500;color:rgba(240,201,106,.7);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;}
+  .clock-time{font-family:'DM Sans',sans-serif;font-size:26px;color:var(--gold-light);font-weight:300;letter-spacing:.06em;line-height:1;}
+  .clock-date{font-size:10.5px;color:rgba(240,201,106,.55);margin-top:5px;letter-spacing:.04em;}
+  .clock-beijing{background:#8B1A1A;border-radius:12px;margin-bottom:16px;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;}
+  .clock-beijing .clock-label{margin-bottom:0;color:rgba(255,200,200,.7);}
+  .clock-beijing .clock-time{font-size:18px;color:#ffcccc;font-family:'DM Sans',sans-serif;font-weight:300;letter-spacing:.06em;}
+  .clock-beijing .clock-date{font-size:10px;color:rgba(255,200,200,.5);margin-top:0;margin-left:8px;}
+  #homeScreen{padding:18px 15px 60px;max-width:600px;margin:0 auto;}
+  .home-date{font-size:12px;color:var(--text-muted);text-align:center;letter-spacing:.06em;text-transform:uppercase;margin-bottom:18px;}
+  .home-grid{display:flex;flex-direction:column;gap:11px;}
+  .home-tile{background:var(--bg);border-radius:14px;border:1px solid var(--border);padding:17px 18px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:background .18s,border-color .18s;text-align:left;width:100%;}
+  .home-tile:hover,.home-tile:active{background:var(--jade-pale);border-color:var(--jade-mid);}
+  .ht-icon{font-size:26px;flex-shrink:0;width:36px;text-align:center;}
+  .ht-body{flex:1;}
+  .ht-title{font-family:'Playfair Display',serif;font-size:16px;color:var(--jade);font-weight:600;margin-bottom:2px;}
+  .ht-sub{font-size:12px;color:var(--text-muted);}
+  .ht-arrow{color:var(--jade-mid);font-size:18px;flex-shrink:0;opacity:.6;}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div>
+      <div class="app-title"><span style="font-weight:700;font-size:32px;">TH26</span><span style="font-weight:400;font-size:16px;opacity:.85;margin-left:8px;">Thailand 2026</span><span class="sync-dot" id="syncDot" title="Sync status"></span></div>
+      <div class="app-sub">Chiang Mai · 22 Jun – 7 Jul</div>
+    </div>
+    <svg width="44" height="29" viewBox="0 0 900 600" xmlns="http://www.w3.org/2000/svg" style="border-radius:3px;flex-shrink:0;"><rect width="900" height="600" fill="#A51931"/><rect y="100" width="900" height="400" fill="#F4F5F8"/><rect y="200" width="900" height="200" fill="#2D2A4A"/></svg>
+  </div>
+  <nav class="icon-nav" id="backBar" style="display:none;">
+    <button class="back-btn" onclick="goHome()">‹ Home</button>
+    <span class="back-title" id="backTitle"></span>
+  </nav>
+  <nav class="bnav" id="bottomNav" style="display:none;">
+    <button class="bn" id="bn-buyUK" onclick="showTab('buyUK')"><span class="bn-i">🛒</span><span class="bn-l">Buy UK</span></button>
+    <button class="bn" id="bn-pack" onclick="showTab('pack')"><span class="bn-i">🧳</span><span class="bn-l">Pack</span></button>
+    <button class="bn" id="bn-buyTH" onclick="showTab('buyTH')"><span class="bn-i"><svg width="17" height="11" viewBox="0 0 900 600" xmlns="http://www.w3.org/2000/svg" style="border-radius:2px;display:block;"><rect width="900" height="600" fill="#A51931"/><rect y="100" width="900" height="400" fill="#F4F5F8"/><rect y="200" width="900" height="200" fill="#2D2A4A"/></svg></span><span class="bn-l">Buy TH</span></button>
+    <button class="bn" id="bn-contacts" onclick="showTab('contacts')"><span class="bn-i">🆘</span><span class="bn-l">SOS</span></button>
+    <button class="bn" id="bn-keyinfo" onclick="showTab('keyinfo')"><span class="bn-i">✈️</span><span class="bn-l">Flights</span></button>
+    <button class="bn" id="bn-advice" onclick="showTab('advice')"><span class="bn-i">💡</span><span class="bn-l">Advice</span></button>
+    <button class="bn" id="bn-notes" onclick="showTab('notes')"><span class="bn-i">📝</span><span class="bn-l">Notes</span></button>
+    <button class="bn" id="bn-phrases" onclick="showTab('phrases')"><span class="bn-i">🗣️</span><span class="bn-l">Phrases</span></button>
+    <button class="bn" id="bn-portal" onclick="showTab('portal')"><span class="bn-i">🔗</span><span class="bn-l">Portal</span></button>
+  </nav>
+</header>
+
+<div id="homeScreen">
+  <div class="home-date">📅 22 June – 7 July 2026 &nbsp;·&nbsp; Chiang Mai, Thailand</div>
+  <div class="clocks-row">
+    <div class="clock-card">
+      <div class="clock-label"><svg width="18" height="12" viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg" style="border-radius:2px;vertical-align:middle;margin-right:4px;display:inline-block;"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V30 M0,15 H60" stroke="#fff" stroke-width="10"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg>UK</div>
+      <div class="clock-time" id="clockUK">--:--</div>
+      <div class="clock-date" id="dateUK">---</div>
+    </div>
+    <div class="clock-divider"></div>
+    <div class="clock-card">
+      <div class="clock-label"><svg width="18" height="12" viewBox="0 0 900 600" xmlns="http://www.w3.org/2000/svg" style="border-radius:2px;vertical-align:middle;margin-right:4px;display:inline-block;"><rect width="900" height="600" fill="#A51931"/><rect y="100" width="900" height="400" fill="#F4F5F8"/><rect y="200" width="900" height="200" fill="#2D2A4A"/></svg>Chiang Mai</div>
+      <div class="clock-time" id="clockCNX">--:--</div>
+      <div class="clock-date" id="dateCNX">---</div>
+    </div>
+  </div>
+  <div class="clock-beijing">
+    <div class="clock-label"><svg width="18" height="12" viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg" style="border-radius:2px;vertical-align:middle;margin-right:4px;display:inline-block;"><rect width="30" height="20" fill="#DE2910"/><polygon points="5,2 5.9,4.8 8.8,4.8 6.5,6.5 7.4,9.3 5,7.5 2.6,9.3 3.5,6.5 1.2,4.8 4.1,4.8" fill="#FFDE00"/><polygon points="11,1 11.5,2.5 13,2.5 11.8,3.4 12.3,4.9 11,4 9.7,4.9 10.2,3.4 9,2.5 10.5,2.5" fill="#FFDE00"/><polygon points="13,4 13.5,5.5 15,5.5 13.8,6.4 14.3,7.9 13,7 11.7,7.9 12.2,6.4 11,5.5 12.5,5.5" fill="#FFDE00"/><polygon points="13,8 13.5,9.5 15,9.5 13.8,10.4 14.3,11.9 13,11 11.7,11.9 12.2,10.4 11,9.5 12.5,9.5" fill="#FFDE00"/><polygon points="11,11 11.5,12.5 13,12.5 11.8,13.4 12.3,14.9 11,14 9.7,14.9 10.2,13.4 9,12.5 10.5,12.5" fill="#FFDE00"/></svg>Beijing</div>
+    <div style="display:flex;align-items:baseline;gap:6px;">
+      <div class="clock-time" id="clockBEI">--:--</div>
+      <div class="clock-date" id="dateBEI">---</div>
+    </div>
+  </div>
+  <div class="home-grid">
+    <button class="home-tile" onclick="showTab('buyUK')"><span class="ht-icon">🛒</span><div class="ht-body"><div class="ht-title">To Buy in UK</div><div class="ht-sub">Stuff needed</div></div><span class="ht-arrow">›</span></button>
+    <button class="home-tile" onclick="showTab('pack')"><span class="ht-icon">🧳</span><div class="ht-body"><div class="ht-title">To Pack</div><div class="ht-sub">Packing checklist</div></div><span class="ht-arrow">›</span></button>
+    <button class="home-tile" onclick="showTab('buyTH')"><span class="ht-icon"><svg width="32" height="21" viewBox="0 0 900 600" xmlns="http://www.w3.org/2000/svg" style="border-radius:3px;display:block;"><rect width="900" height="600" fill="#A51931"/><rect y="100" width="900" height="400" fill="#F4F5F8"/><rect y="200" width="900" height="200" fill="#2D2A4A"/></svg></span><div class="ht-body"><div class="ht-title">To Buy in Thailand</div><div class="ht-sub">Stuff to get when you arrive</div></div><span class="ht-arrow">›</span></button>
+    <button class="home-tile" onclick="showTab('contacts')"><span class="ht-icon">🆘</span><div class="ht-body"><div class="ht-title">Emergency Contacts</div><div class="ht-sub">Family, Think Pacific & Thai services</div></div><span class="ht-arrow">›</span></button>
+    <button class="home-tile" onclick="showTab('keyinfo')"><span class="ht-icon">✈️</span><div class="ht-body"><div class="ht-title">Key Info</div><div class="ht-sub">Flights, currency etc</div></div><span class="ht-arrow">›</span></button>
+    <button class="home-tile" onclick="showTab('advice')"><span class="ht-icon">💡</span><div class="ht-body"><div class="ht-title">Advice</div><div class="ht-sub">Health, safety, culture & conduct</div></div><span class="ht-arrow">›</span></button>
+    <button class="home-tile" onclick="showTab('notes')"><span class="ht-icon">📝</span><div class="ht-body"><div class="ht-title">Notes</div><div class="ht-sub">Free text — reminders & thoughts</div></div><span class="ht-arrow">›</span></button>
+    <button class="home-tile" onclick="showTab('phrases')"><span class="ht-icon">🗣️</span><div class="ht-body"><div class="ht-title">Phrasebook</div><div class="ht-sub">Essential Thai words & phrases</div></div><span class="ht-arrow">›</span></button>
+    <button class="home-tile" onclick="showTab('portal')"><span class="ht-icon">🔗</span><div class="ht-body"><div class="ht-title">Online Portal</div><div class="ht-sub">Think Pacific preparation portal</div></div><span class="ht-arrow">›</span></button>
+  </div>
+</div>
+
+<main class="main" id="sectionsWrap" style="display:none;">
+  <section class="section" id="sec-buyUK">
+    <div class="sec-hdr"><span class="sec-title">To Buy in UK</span><button class="copy-btn" onclick="copyToPack()">Copy to Pack →</button></div>
+    <div class="deco"></div>
+    <div class="card" id="buyUKList"></div>
+    <div class="add-row"><input class="add-in" id="buyUKInput" placeholder="Add item..." onkeydown="if(event.key==='Enter')addItem('buyUK')"><button class="add-btn" onclick="addItem('buyUK')">+ Add</button></div>
+  </section>
+  <section class="section" id="sec-pack">
+    <div class="sec-hdr"><span class="sec-title">To Pack</span></div>
+    <div class="deco"></div>
+    <div class="card" id="packList"></div>
+    <div class="add-row"><input class="add-in" id="packInput" placeholder="Add item..." onkeydown="if(event.key==='Enter')addItem('pack')"><button class="add-btn" onclick="addItem('pack')">+ Add</button></div>
+  </section>
+  <section class="section" id="sec-buyTH">
+    <div class="sec-hdr"><span class="sec-title">To Buy in Thailand</span></div>
+    <div class="deco"></div>
+    <div class="card" id="buyTHList"></div>
+    <div class="add-row"><input class="add-in" id="buyTHInput" placeholder="Add item..." onkeydown="if(event.key==='Enter')addItem('buyTH')"><button class="add-btn" onclick="addItem('buyTH')">+ Add</button></div>
+  </section>
+  <section class="section" id="sec-contacts">
+    <div class="sec-hdr"><span class="sec-title">Emergency Contacts</span><button class="add-btn" style="font-size:12.5px;padding:7px 13px;" onclick="openM('contactModal')">+ Add</button></div>
+    <div class="deco"></div>
+    <div id="contactsList"></div>
+  </section>
+  <section class="section" id="sec-keyinfo">
+    <div class="sec-hdr"><span class="sec-title">Key Info</span><button class="add-btn" style="font-size:12.5px;padding:7px 13px;" onclick="openM('infoModal')">+ Add</button></div>
+    <div class="deco"></div>
+    <div id="keyInfoBlocks"></div>
+  </section>
+  <section class="section" id="sec-advice">
+    <div class="sec-hdr"><span class="sec-title">Advice</span><button class="add-btn" style="font-size:12.5px;padding:7px 13px;" onclick="openM('adviceModal')">+ Add</button></div>
+    <div class="deco"></div>
+    <div id="adviceBlocks"></div>
+  </section>
+  <section class="section" id="sec-notes">
+    <div class="sec-hdr"><span class="sec-title">Notes</span></div>
+    <div class="deco"></div>
+    <textarea class="notes-ta" id="notesArea" placeholder="Anything you want to remember…"></textarea>
+    <div class="notes-bot"><span class="save-hint" id="saveHint">Unsaved changes</span><button class="save-btn" onclick="saveNotes()">Save notes</button></div>
+  </section>
+  <section class="section" id="sec-phrases">
+    <div class="sec-hdr"><span class="sec-title">Phrasebook</span></div>
+    <div class="deco"></div>
+    <div id="phrasebookContent"></div>
+  </section>
+  <section class="section" id="sec-portal">
+    <div class="sec-hdr"><span class="sec-title">Online Portal</span></div>
+    <div class="deco"></div>
+    <div class="portal-c">
+      <div class="portal-t">Think Pacific Preparation Portal</div>
+      <div class="portal-d">Ashton Sixth Form College — Chiang Mai, Thailand 2026<br>Official information, documents and updates</div>
+      <a class="portal-a" href="https://thinkpacific.com/thailand-preparation-portal-ashton-sixth-form-college-2026/" target="_blank" rel="noopener">Open Portal ↗</a>
+    </div>
+    <div class="card" style="font-size:13px;color:var(--text-mid);line-height:1.85;">
+      <strong style="display:block;margin-bottom:7px;color:var(--jade);font-family:'Playfair Display',serif;font-size:13.5px;">Quick reference</strong>
+      <div>📅 <strong>Dates:</strong> 22 June – 7 July 2026 (inc. travel)</div>
+      <div>✈️ <strong>Out:</strong> LHR 20:25→PEK 13:35 Tue (22→23 Jun) · 4h 20m layover · PEK 17:45→CNX 21:50 Tue (23 Jun)</div>
+      <div>✈️ <strong>Back:</strong> CNX 23:05 Mon→PEK 04:40 Tue (6→7 Jul) · 9h 35m layover · PEK 14:15→LGW 18:25 Tue (7 Jul)</div>
+      <div>💱 <strong>Currency:</strong> Thai Baht — ฿43 ≈ £1</div>
+    </div>
+  </section>
+</main>
+
+<!-- Modals -->
+<div class="mb" id="contactModal"><div class="modal">
+  <div class="modal-t">Add Emergency Contact</div>
+  <div class="mf"><label class="ml">Name / Organisation</label><input class="mi" id="cName" placeholder="e.g. Think Pacific UK"></div>
+  <div class="mf"><label class="ml">Number / Email</label><input class="mi" id="cDetail" placeholder="e.g. +44 113 335 9919"></div>
+  <div class="mf"><label class="ml">Note (optional)</label><input class="mi" id="cNote" placeholder="e.g. 10am–6pm Mon–Fri"></div>
+  <div class="ma"><button class="mc" onclick="closeM('contactModal')">Cancel</button><button class="ms" onclick="saveContact()">Save contact</button></div>
+</div></div>
+<div class="mb" id="infoModal"><div class="modal">
+  <div class="modal-t">Add Info Item</div>
+  <div class="mf"><label class="ml">Category</label><input class="mi" id="iCat" placeholder="e.g. Hotel"></div>
+  <div class="mf"><label class="ml">Label</label><input class="mi" id="iLabel" placeholder="e.g. Check-in time"></div>
+  <div class="mf"><label class="ml">Value</label><input class="mi" id="iVal" placeholder="e.g. 2pm"></div>
+  <div class="ma"><button class="mc" onclick="closeM('infoModal')">Cancel</button><button class="ms" onclick="saveInfo()">Save</button></div>
+</div></div>
+<div class="mb" id="adviceModal"><div class="modal">
+  <div class="modal-t">Add Advice</div>
+  <div class="mf"><label class="ml">Category</label><input class="mi" id="aCat" placeholder="e.g. Health"></div>
+  <div class="mf"><label class="ml">Advice text</label><textarea class="mi" id="aTxt" rows="3" style="resize:vertical;" placeholder="Type advice here..."></textarea></div>
+  <div class="ma"><button class="mc" onclick="closeM('adviceModal')">Cancel</button><button class="ms" onclick="saveAdvice()">Save</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── Supabase config ── */
+const SB_URL='https://eplyzckabyxzzmqdwvim.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVwbHl6Y2thYnl4enptcWR3dmltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY0MTc5NzgsImV4cCI6MjA5MTk5Mzk3OH0.eF8vgWi5UWnjN6u-nIfNZZcHSz-8moZBh5P5-4zZQVg';
+const HEADERS={'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=minimal'};
+
+function setSyncDot(state){
+  const d=document.getElementById('syncDot');
+  d.className='sync-dot '+(state==='ok'?'ok':state==='err'?'err':'busy');
+}
+
+async function dbGet(key){
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/th26_data?key=eq.${encodeURIComponent(key)}&select=value`,{headers:HEADERS});
+    const rows=await r.json();
+    if(rows&&rows.length&&rows[0].value) return JSON.parse(rows[0].value);
+    return null;
+  }catch(e){setSyncDot('err');return null;}
+}
+
+async function dbSet(key,value){
+  setSyncDot('busy');
+  try{
+    await fetch(`${SB_URL}/rest/v1/th26_data`,{
+      method:'POST',
+      headers:{...HEADERS,'Prefer':'resolution=merge-duplicates'},
+      body:JSON.stringify({key,value:JSON.stringify(value),updated_at:new Date().toISOString()})
+    });
+    setSyncDot('ok');
+  }catch(e){setSyncDot('err');}
+}
+
+/* Poll for changes every 8 seconds */
+let lastKnown={};
+async function pollAll(){
+  const keys=['buyUK','pack','buyTH','contacts','keyInfo','advice','notes'];
+  for(const k of keys){
+    const remote=await dbGet(k);
+    if(remote===null) continue;
+    const remoteStr=JSON.stringify(remote);
+    if(lastKnown[k]!==remoteStr){
+      lastKnown[k]=remoteStr;
+      if(k==='notes'){D.notes=remote;const ta=document.getElementById('notesArea');if(ta&&document.getElementById('sec-notes').classList.contains('active'))ta.value=remote;}
+      else D[k]=remote;
+      renderKey(k);
+    }
+  }
+  setSyncDot('ok');
+}
+
+function renderKey(k){
+  if(k==='buyUK')renderList('buyUK','buyUKList');
+  else if(k==='pack')renderList('pack','packList');
+  else if(k==='buyTH')renderList('buyTH','buyTHList');
+  else if(k==='contacts')renderContacts();
+  else if(k==='keyInfo')renderKeyInfo();
+  else if(k==='advice')renderAdvice();
+}
+
+/* ── Default data ── */
+const DEF_UK=[
+  {cat:'Misc',text:'Plug adaptor — Type C'},
+  {cat:'Misc',text:'Mosquito repellent spray — high DEET (50%+)'},
+  {cat:'Misc',text:'Sun cream — Factor 50'},
+  {cat:'Misc',text:'Large reusable water bottle'},
+  {cat:'Misc',text:'Small rucksack for day-to-day use'},
+  {cat:'Misc',text:'Quick-dry towel (for water activities)'},
+  {cat:'Misc',text:'Padlock'},
+  {cat:'Misc',text:'Notebook and pen'},
+  {cat:'Misc',text:'Ear plugs'},
+  {cat:'Misc',text:'Surge protector (optional)'},
+  {cat:'Misc',text:'International bank card (Monzo / Starling / Chase)'},
+  {cat:'Misc',text:'Small amount of cash (Thai Baht) — budget £100–£200 spending money'},
+  {cat:'Misc',text:'Travel insurance — keep contact details on paper AND on phone'},
+  {cat:'Misc',text:'A cheap mobile phone in case you lose it?'},
+  {cat:'Misc',text:'Neck pillow'},
+  {cat:'Clothing',text:'Lightweight loose-fitting tops covering shoulders (8–10) — long sleeves for evenings'},
+  {cat:'Clothing',text:'Loose/lightweight trousers (5–6 for local dress code)'},
+  {cat:'Clothing',text:'Collared shirts / polo tops + smart trousers (3 sets — project partner)'},
+  {cat:'Clothing',text:'Shorts and non-village tops incl. sportswear (3–4 items — activity)'},
+  {cat:'Clothing',text:'Swimwear (×2)'},
+  {cat:'Clothing',text:'Underwear (×15)'},
+  {cat:'Clothing',text:'Flip flops / sandals (×1)'},
+  {cat:'Clothing',text:'Comfortable trainers (×1)'},
+  {cat:'Clothing',text:'Smart professional shoes — closed toe & heel (×1)'},
+  {cat:'Clothing',text:'Fleece / hoodie (×2 — for travel and evenings)'},
+  {cat:'Clothing',text:'Light jogging bottoms / sweatpants (×1)'},
+  {cat:'Clothing',text:'Light rain jacket (×1)'},
+  {cat:'First Aid',text:'Plasters'},
+  {cat:'First Aid',text:'Antiseptic cream (e.g. Savlon)'},
+  {cat:'First Aid',text:'Antibacterial hand sanitiser'},
+  {cat:'First Aid',text:'Antihistamine tablets and/or bite relief cream'},
+  {cat:'First Aid',text:'Painkillers (paracetamol / ibuprofen)'},
+  {cat:'First Aid',text:'Dioralyte / rehydration salts'},
+  {cat:'First Aid',text:'Anti-diarrhoea tablets'},
+  {cat:'First Aid',text:'Anti-constipation tablets'},
+  {cat:'First Aid',text:'Travel sickness tablets'},
+  {cat:'First Aid',text:'Mosquito net (optional)'},
+  {cat:'First Aid',text:'Plug-in mosquito repellent device'},
+  {cat:'Washing',text:'Soap and shampoo'},
+  {cat:'Washing',text:'Deodorant'},
+  {cat:'Washing',text:'Toothbrush and toothpaste'},
+  {cat:'Washing',text:'Razors and shaving gel (if needed)'},
+];
+const DEF_TH=[
+  {cat:'On Arrival',text:'Local Thai SIM card (Think Pacific team will help)'},
+  {cat:'On Arrival',text:'eSIM — can buy before travelling or on arrival (alternative to SIM)'},
+];
+const DEF_ADV={
+  'Before Travel':['Check TravelHealthPro for up-to-date Thailand health advice.','Bring a printed paper copy of your passport photo page.','Complete the Digital Arrival Card (TDAC) online within 3 days before arrival — mandatory from May 2025.','Book Hepatitis A and Typhoid vaccinations at least 8–10 weeks before departure (free on NHS).','Passport hygiene check: 6+ months validity, minimum 2 full blank pages, undamaged.','Advise Think Pacific and College staff of any pre-existing medical conditions (including mental health).'],
+  'Luggage & Packing':['Check your exact baggage weight allowance with the College (typically 21–25kg checked + small carry-on).','Roll clothes and/or use packing cubes to save space.','Be ruthless — if it doesn\'t fit in one large suitcase or backpack, you\'ve packed too much.','All medications must be in original packaging with a valid doctor\'s note/prescription if required.'],
+  'Phones & Connectivity':['Ensure your phone is unlocked before travelling — contact your UK provider if unsure.','WiFi in Thailand may not be strong enough for video calling/streaming — plan your data needs.','Research eSIM providers and packages before buying (if buying in advance, not on arrival).','Keep Think Pacific\'s 24/7 emergency contact accessible on your phone at all times.'],
+  'Sun & Health':['Avoid prolonged sun exposure, especially around midday.','Use Factor 50 sun cream.','Do not drink tap water — use filtered water from your hotel or bottled water.','Drink water regularly; dehydration is the number one cause of stomach problems on the programme.','Don\'t wait until you feel thirsty — that\'s already a sign of dehydration.','Clean and cover any cut or scrape immediately with antiseptic; they get infected very quickly in the heat.','Do not swim with open cuts.','Use mosquito repellent liberally, especially at dawn and dusk; wear long-sleeved clothing in evenings.'],
+  'Safety & Security':['If you encounter a scam or feel unsafe, contact the Tourist Police on 1155.','Store passports and cash either on your person or securely in locked luggage.','Do not openly display valuables or leave items lying around.'],
+  'Laws to Know':['Never insult, defame or criticise the Thai monarchy in person or online — penalties are 3–15 years imprisonment. Do not step on or damage currency.','Do not possess, use or traffic illegal drugs — penalties include life imprisonment or the death penalty.','Zero alcohol policy on this programme regardless of age (legal drinking age in Thailand is 20).','Vaping/e-cigarettes are completely illegal in Thailand. Do not bring a vape — fines or up to 10 years imprisonment.','Do not drive or use a scooter/motorbike at any point during the programme.','Avoid public nudity (even toplessness on beaches) — can result in fines.','Do not share opinions on the monarchy or Thai politics on social media.'],
+  'Cultural Respect':['Dress conservatively — shoulders, midriff and knees covered; full coverage required at temples.','Remove shoes when entering temples, homes and some shops.','Do not touch anyone\'s head — it is considered sacred.','Do not point feet at people or sacred objects — feet are the lowest, dirtiest part of the body.','Always ask permission before taking photos of locals, especially monks.','Do not take photos of military installations or personnel.','Avoid public displays of affection.','For Project Partner visits: cover visible tattoos and remove/replace visible piercings.','Do not purchase items made from endangered wildlife.'],
+  'Code of Conduct':['Always stay in groups or pairs; return to accommodation by the curfew set by Think Pacific/College staff.','Do not leave the locations outlined in the itinerary without permission.','Do not allow guests into accommodation without explicit permission from a Think Pacific Manager and College staff member.','Do not connect with Think Pacific staff or community members on social media until after the project ends.','Speak with College staff and a Think Pacific Manager about any complaint — do not go directly to partners or hotel vendors.','Report safeguarding concerns to College staff and a Think Pacific Manager immediately.'],
+  'Mindset':['Approach the project with a learning mindset and humility.','Be respectful in shared accommodation — keep tidy, turn off lights/aircon.','Never force your views or way of life on hosts.','Be sensitive in conversation — avoid commenting negatively on local conditions, food or differences.','Learn some basic Thai phrases to interact with local staff.'],
+};
+
+let D={buyUK:[],pack:[],buyTH:[],contacts:[],keyInfo:{},advice:{},notes:''};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function esc(s){if(!s)return'';return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+document.querySelectorAll('.mb').forEach(b=>{b.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});});
+
+/* ── Nav ── */
+const TAB_TITLES={buyUK:'To Buy in UK',pack:'To Pack',buyTH:'To Buy in Thailand',contacts:'Emergency Contacts',keyinfo:'Key Info',advice:'Advice',notes:'Notes',phrases:'Phrasebook',portal:'Online Portal'};
+function showTab(id){
+  document.getElementById('homeScreen').style.display='none';
+  document.getElementById('sectionsWrap').style.display='block';
+  document.getElementById('backBar').style.display='flex';
+  document.getElementById('bottomNav').style.display='flex';
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  document.getElementById('backTitle').textContent=TAB_TITLES[id]||'';
+  document.querySelectorAll('.bn').forEach(b=>b.classList.remove('active'));
+  const ab=document.getElementById('bn-'+id);if(ab)ab.classList.add('active');
+  if(id==='notes')loadNotes();
+  if(id==='phrases')renderPhrasebook();
+  window.scrollTo(0,0);
+}
+function goHome(){
+  document.getElementById('homeScreen').style.display='block';
+  document.getElementById('sectionsWrap').style.display='none';
+  document.getElementById('backBar').style.display='none';
+  document.getElementById('bottomNav').style.display='flex';
+  document.querySelectorAll('.bn').forEach(b=>b.classList.remove('active'));
+  window.scrollTo(0,0);
+}
+
+/* ── Lists ── */
+function renderList(lk,cid){
+  const el=document.getElementById(cid);
+  const items=D[lk];
+  if(!items||!items.length){
+    const ico={buyUK:'🛒',pack:'🧳'};
+    const icoEl=ico[lk]?`<div class="empty-i">${ico[lk]}</div>`:`<div class="empty-i"><svg width="32" height="21" viewBox="0 0 900 600" xmlns="http://www.w3.org/2000/svg" style="border-radius:3px;display:inline-block;"><rect width="900" height="600" fill="#A51931"/><rect y="100" width="900" height="400" fill="#F4F5F8"/><rect y="200" width="900" height="200" fill="#2D2A4A"/></svg></div>`;
+    el.innerHTML=`<div class="empty">${icoEl}No items yet</div>`;return;
+  }
+  function grp(arr){
+    const cats={};
+    arr.forEach(i=>{const c=i.cat||'General';if(!cats[c])cats[c]=[];cats[c].push(i);});
+    return Object.entries(cats).map(([cat,citems])=>
+      `<div class="list-cat">${esc(cat)}</div>`+
+      citems.map(i=>`<div class="li${i.done?' done':''}" id="li-${i.id}">
+        <input type="checkbox" class="chk"${i.done?' checked':''} onchange="toggleItem('${lk}','${i.id}',this.checked)">
+        <span class="li-txt">${esc(i.text)}</span>
+        <button class="li-del" onclick="delItem('${lk}','${i.id}')">✕</button>
+      </div>`).join('')
+    ).join('');
+  }
+  const pending=items.filter(i=>!i.done),done=items.filter(i=>i.done);
+  el.innerHTML=grp(pending)+(done.length?grp(done):'');
+}
+
+function addItem(lk){
+  const inp=document.getElementById(lk+'Input');
+  const t=inp.value.trim();if(!t)return;
+  D[lk].push({id:uid(),cat:'General',text:t,done:false});
+  inp.value='';
+  renderList(lk,lk+'List');
+  dbSet(lk,D[lk]);
+  lastKnown[lk]=JSON.stringify(D[lk]);
+}
+function toggleItem(lk,id,done){
+  const i=D[lk].find(x=>x.id===id);if(i){i.done=done;}
+  setTimeout(()=>{renderList(lk,lk+'List');dbSet(lk,D[lk]);lastKnown[lk]=JSON.stringify(D[lk]);},360);
+}
+function delItem(lk,id){
+  D[lk]=D[lk].filter(x=>x.id!==id);
+  renderList(lk,lk+'List');
+  dbSet(lk,D[lk]);
+  lastKnown[lk]=JSON.stringify(D[lk]);
+}
+function copyToPack(){
+  if(!D.buyUK.length){toast('No items in Buy (UK) list yet');return;}
+  const ex=new Set(D.pack.map(i=>i.text.toLowerCase()));
+  let added=0;
+  D.buyUK.forEach(i=>{if(!ex.has(i.text.toLowerCase())){D.pack.push({id:uid(),cat:i.cat||'General',text:i.text,done:false});added++;}});
+  renderList('pack','packList');
+  dbSet('pack',D.pack);lastKnown['pack']=JSON.stringify(D.pack);
+  toast(added?added+' item(s) copied to Pack list':'All items already in Pack list');
+}
+
+/* ── Contacts ── */
+function openM(id){document.getElementById(id).classList.add('open');const f=document.querySelector('#'+id+' .mi');if(f)f.focus();}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+function saveContact(){
+  const n=document.getElementById('cName').value.trim(),d=document.getElementById('cDetail').value.trim(),nt=document.getElementById('cNote').value.trim();
+  if(!n||!d){toast('Please fill in name and number');return;}
+  D.contacts.push({id:uid(),name:n,detail:d,note:nt});
+  renderContacts();dbSet('contacts',D.contacts);lastKnown['contacts']=JSON.stringify(D.contacts);
+  ['cName','cDetail','cNote'].forEach(x=>document.getElementById(x).value='');
+  closeM('contactModal');toast('Contact saved');
+}
+function delContact(id){D.contacts=D.contacts.filter(c=>c.id!==id);renderContacts();dbSet('contacts',D.contacts);lastKnown['contacts']=JSON.stringify(D.contacts);}
+function renderContacts(){
+  const el=document.getElementById('contactsList');
+  const defs=[
+    {id:'d0a',name:'Mum',detail:'+44 7977 750862',note:''},
+    {id:'d0b',name:'Dad',detail:'+44 7896 284921',note:''},
+    {id:'d1',name:'Tourist Police',detail:'1155',note:'English-speaking, handles tourist issues'},
+    {id:'d2',name:'Ambulance',detail:'1669',note:'Medical emergencies'},
+    {id:'d3',name:'General Police',detail:'191',note:''},
+    {id:'d4',name:'Fire Services',detail:'199',note:''},
+    {id:'d5',name:'Think Pacific Emergency (out of hours)',detail:'0113 335 9922',note:''},
+    {id:'d6',name:'Think Pacific UK Office',detail:'+44 113 335 9919',note:'10am–6pm Mon–Fri'},
+    {id:'d7',name:'Think Pacific Email',detail:'info@thinkpacific.com',note:''},
+  ];
+  el.innerHTML=[...defs,...D.contacts].map(c=>
+    `<div class="cc"><div style="flex:1"><div class="cc-name">${esc(c.name)}</div><div class="cc-det">${esc(c.detail)}</div>${c.note?`<div class="cc-note">${esc(c.note)}</div>`:''}</div>${!c.id.startsWith('d')?`<button class="cc-del" onclick="delContact('${c.id}')">✕</button>`:''}</div>`
+  ).join('');
+}
+
+/* ── Key Info ── */
+function saveInfo(){
+  const cat=document.getElementById('iCat').value.trim(),lbl=document.getElementById('iLabel').value.trim(),val=document.getElementById('iVal').value.trim();
+  if(!cat||!lbl||!val){toast('Please fill in all fields');return;}
+  if(!D.keyInfo[cat])D.keyInfo[cat]=[];
+  D.keyInfo[cat].push({id:uid(),label:lbl,value:val});
+  renderKeyInfo();dbSet('keyInfo',D.keyInfo);lastKnown['keyInfo']=JSON.stringify(D.keyInfo);
+  ['iCat','iLabel','iVal'].forEach(x=>document.getElementById(x).value='');
+  closeM('infoModal');toast('Info saved');
+}
+function delInfoItem(cat,id){D.keyInfo[cat]=D.keyInfo[cat].filter(i=>i.id!==id);if(!D.keyInfo[cat].length)delete D.keyInfo[cat];renderKeyInfo();dbSet('keyInfo',D.keyInfo);lastKnown['keyInfo']=JSON.stringify(D.keyInfo);}
+function delInfoCat(cat){delete D.keyInfo[cat];renderKeyInfo();dbSet('keyInfo',D.keyInfo);lastKnown['keyInfo']=JSON.stringify(D.keyInfo);}
+function renderKeyInfo(){
+  const el=document.getElementById('keyInfoBlocks');
+  const defs={
+    'Flights — Outbound (22 Jun)':[
+      {id:'f1',label:'Flight 1',value:'LHR → PEK — departs 20:25, arrives 13:35 Tue (23 Jun)'},
+      {id:'f1b',label:'Layover Beijing',value:'4 hrs 20 min'},
+      {id:'f2',label:'Flight 2',value:'PEK → CNX — departs 17:45, arrives 21:50 Tue (23 Jun)'},
+    ],
+    'Flights — Inbound (6–7 Jul)':[
+      {id:'f3',label:'Flight 1',value:'CNX → PEK — departs 23:05 Mon, arrives 04:40 Tue (7 Jul) · 4h 35m'},
+      {id:'f3b',label:'Layover Beijing',value:'9 hrs 35 min'},
+      {id:'f4',label:'Flight 2',value:'PEK → LGW — departs 14:15 Tue, arrives 18:25 Tue (7 Jul) · 11h 10m'},
+    ],
+    'Destination':[
+      {id:'d1',label:'Programme dates',value:'22 Jun – 7 Jul 2026 (inc. travel)'},
+      {id:'d2',label:'Location',value:'Chiang Mai, Thailand (CNX)'},
+      {id:'d3',label:'Currency',value:'Thai Baht — ฿43 ≈ £1'},
+    ],
+  };
+  const combined={...defs,...D.keyInfo};const isD=c=>!!defs[c];
+  el.innerHTML=Object.entries(combined).map(([cat,items])=>
+    `<div class="ib"><div class="ib-title"><span>${esc(cat)}</span>${!isD(cat)?`<button onclick="delInfoCat('${esc(cat)}')" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:11.5px;">Remove</button>`:''}</div>
+    ${items.map(i=>`<div class="ir"><span class="ir-lbl">${esc(i.label)}</span><span class="ir-val">${esc(i.value)}</span>${!isD(cat)?`<button onclick="delInfoItem('${esc(cat)}','${i.id}')" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:11.5px;margin-left:5px;">✕</button>`:''}</div>`).join('')}</div>`
+  ).join('');
+}
+
+/* ── Advice ── */
+function saveAdvice(){
+  const cat=document.getElementById('aCat').value.trim(),txt=document.getElementById('aTxt').value.trim();
+  if(!cat||!txt){toast('Please fill in both fields');return;}
+  if(!D.advice[cat])D.advice[cat]=[];
+  D.advice[cat].push({id:uid(),text:txt});
+  renderAdvice();dbSet('advice',D.advice);lastKnown['advice']=JSON.stringify(D.advice);
+  ['aCat','aTxt'].forEach(x=>document.getElementById(x).value='');
+  closeM('adviceModal');toast('Advice saved');
+}
+function delAdvice(cat,id){D.advice[cat]=D.advice[cat].filter(i=>i.id!==id);if(!D.advice[cat].length)delete D.advice[cat];renderAdvice();dbSet('advice',D.advice);lastKnown['advice']=JSON.stringify(D.advice);}
+function renderAdvice(){
+  const el=document.getElementById('adviceBlocks');
+  const combined={};
+  Object.entries(DEF_ADV).forEach(([cat,items])=>{combined[cat]=items.map((t,i)=>({id:'def'+i,text:t,isD:true}));});
+  Object.entries(D.advice).forEach(([cat,items])=>{if(!combined[cat])combined[cat]=[];combined[cat].push(...items.map(i=>({...i,isD:false})));});
+  el.innerHTML=Object.entries(combined).map(([cat,items])=>
+    `<div class="ag"><div class="ag-title">${esc(cat)}</div>${items.map(i=>`<div class="ai"><span class="ai-bul">◆</span><span style="flex:1;">${esc(i.text)}</span>${!i.isD?`<button onclick="delAdvice('${esc(cat)}','${i.id}')" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:11.5px;margin-left:5px;flex-shrink:0;">✕</button>`:''}</div>`).join('')}</div>`
+  ).join('');
+}
+
+/* ── Notes ── */
+function loadNotes(){document.getElementById('notesArea').value=D.notes||'';document.getElementById('saveHint').textContent='Last saved';}
+function saveNotes(){
+  D.notes=document.getElementById('notesArea').value;
+  dbSet('notes',D.notes);lastKnown['notes']=JSON.stringify(D.notes);
+  document.getElementById('saveHint').textContent='Saved ✓';toast('Notes saved');
+}
+document.getElementById('notesArea').addEventListener('input',()=>{document.getElementById('saveHint').textContent='Unsaved changes';});
+
+/* ── Phrasebook ── */
+const PHRASES=[
+  {cat:'Greetings',items:[{en:'Hello / Hi',rom:'Sawasdee (krap/ka)'},{en:'Good morning',rom:'Sawasdee ton chao'},{en:'Good evening',rom:'Sawasdee ton yen'},{en:'Goodbye',rom:'La gon'},{en:'How are you?',rom:'Pen yang-ngai bang?'},{en:'I\'m fine, thank you',rom:'Sabai dee, khob khun'},{en:'Nice to meet you',rom:'Yin dee tee dai roo jak'},{en:'My name is...',rom:'Chan cheu...'},{en:'What is your name?',rom:'Khun cheu a-rai?'}]},
+  {cat:'Politeness',items:[{en:'Thank you',rom:'Khob khun (krap/ka)'},{en:'Thank you very much',rom:'Khob khun maak maak'},{en:'You\'re welcome',rom:'Yin dee'},{en:'Please',rom:'Karuna / Kor'},{en:'Sorry / Excuse me',rom:'Khor toht'},{en:'No problem',rom:'Mai pen rai'},{en:'Yes',rom:'Chai / Krap (m) / Ka (f)'},{en:'No',rom:'Mai'}]},
+  {cat:'Getting Around',items:[{en:'Where is...?',rom:'...yoo tee nai?'},{en:'How much?',rom:'Tao rai?'},{en:'I want to go to...',rom:'Chan yak pai...'},{en:'Stop here please',rom:'Jort tee nee'},{en:'Is it far?',rom:'Glai mai?'}]},
+  {cat:'Food & Drink',items:[{en:'Delicious!',rom:'Aroy!'},{en:'Not spicy please',rom:'Mai phet'},{en:'A little spicy',rom:'Phet nit noi'},{en:'The bill please',rom:'Gep ngern duay'},{en:'Can I have...?',rom:'Kor... noi dai mai?'},{en:'Very tasty!',rom:'Aroy maak!'}]},
+  {cat:'Shopping',items:[{en:'How much does this cost?',rom:'Nee raa-kaa tao rai?'},{en:'Too expensive',rom:'Paeng gern pai'},{en:'Can you reduce the price?',rom:'Lot raa-kaa dai mai?'},{en:'I\'ll take this',rom:'Ao an nee'},{en:'I\'m just looking',rom:'Khae doo gon'},{en:'Do you have...?',rom:'Mee... mai?'},{en:'I don\'t want it',rom:'Mai ao'}]},
+  {cat:'Health & Emergencies',items:[{en:'Help!',rom:'Chuay duay!'},{en:'I need a doctor',rom:'Chan dtong gaan mor'},{en:'I feel unwell',rom:'Chan mai sabai'},{en:'I have a headache',rom:'Puad hua'},{en:'I have a stomachache',rom:'Puad tong'},{en:'Call an ambulance',rom:'Riak rot pha-ya-baan'},{en:'Where is the hospital?',rom:'Rong pha-ya-baan yoo tee nai?'},{en:'I\'ve lost my bag',rom:'Chan tham gra-pao haai'}]},
+  {cat:'Temple Etiquette',items:[{en:'Can I take a photo?',rom:'Taai roop dai mai?'},{en:'Is this a sacred area?',rom:'Tee nee sak sit mai?'},{en:'Where should I remove my shoes?',rom:'Thort rong-tao tee nai?'},{en:'I respect your culture',rom:'Chan kao-rop wat-ta-na-tam'}]},
+  {cat:'Numbers',items:[{en:'1',rom:'Neung'},{en:'2',rom:'Song'},{en:'3',rom:'Sam'},{en:'4',rom:'See'},{en:'5',rom:'Ha'},{en:'6',rom:'Hok'},{en:'7',rom:'Jet'},{en:'8',rom:'Paet'},{en:'9',rom:'Gao'},{en:'10',rom:'Sip'},{en:'20',rom:'Yee sip'},{en:'100',rom:'Roi'},{en:'1,000',rom:'Phan'},{en:'10,000',rom:'Meun'}]},
+  {cat:'Useful Words',items:[{en:'Big / Small',rom:'Yai / Lek'},{en:'Hot / Cold',rom:'Ron / Yen'},{en:'Good',rom:'Dee'},{en:'Beautiful',rom:'Suay'},{en:'Today / Tomorrow',rom:'Wan nee / Proong nee'},{en:'Toilet',rom:'Hong nam'},{en:'Hospital',rom:'Rong pha-ya-baan'},{en:'Police',rom:'Tam-ruat'},{en:'Market',rom:'Ta-lat'},{en:'Temple',rom:'Wat'},{en:'Hotel',rom:'Rong raem'},{en:'Airport',rom:'Sa-naam bin'}]},
+];
+function renderPhrasebook(){
+  const el=document.getElementById('phrasebookContent');
+  el.innerHTML=`<div class="card" style="font-size:12px;color:var(--text-muted);line-height:1.6;margin-bottom:14px;">Add <strong style="color:var(--jade);">krap</strong> (men) or <strong style="color:var(--jade);">ka</strong> (women) to the end of sentences to be polite. Thais love it when visitors try!</div>`+
+  PHRASES.map(g=>`<div class="ag"><div class="ag-title">${esc(g.cat)}</div>${g.items.map(p=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;padding:8px 0;border-bottom:1px solid var(--border);align-items:center;"><div style="font-size:13px;color:var(--text-dark);font-weight:500;line-height:1.4;">${esc(p.en)}</div><div style="font-size:13.5px;color:var(--jade);font-weight:500;font-style:italic;">${esc(p.rom)}</div></div>`).join('')}</div>`).join('');
+}
+
+/* ── Clocks ── */
+function tickClocks(){
+  const now=new Date();
+  const fmt=(tz)=>new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(now);
+  const fmtD=(tz)=>new Intl.DateTimeFormat('en-GB',{timeZone:tz,weekday:'short',day:'numeric',month:'short'}).format(now);
+  document.getElementById('clockUK').textContent=fmt('Europe/London');
+  document.getElementById('clockCNX').textContent=fmt('Asia/Bangkok');
+  document.getElementById('clockBEI').textContent=fmt('Asia/Shanghai');
+  document.getElementById('dateUK').textContent=fmtD('Europe/London');
+  document.getElementById('dateCNX').textContent=fmtD('Asia/Bangkok');
+  document.getElementById('dateBEI').textContent=fmtD('Asia/Shanghai');
+}
+tickClocks();setInterval(tickClocks,1000);
+
+/* ── Init: load from Supabase, seed if empty ── */
+async function init(){
+  setSyncDot('busy');
+  const keys=['buyUK','pack','buyTH','contacts','keyInfo','advice','notes'];
+  let needsSeed=false;
+  for(const k of keys){
+    const remote=await dbGet(k);
+    if(remote!==null){
+      D[k]=remote;
+      lastKnown[k]=JSON.stringify(remote);
+    } else {
+      needsSeed=true;
+    }
+  }
+  if(needsSeed){
+    if(!D.buyUK.length) DEF_UK.forEach(x=>D.buyUK.push({id:uid(),cat:x.cat,text:x.text,done:false}));
+    if(!D.buyTH.length) DEF_TH.forEach(x=>D.buyTH.push({id:uid(),cat:x.cat,text:x.text,done:false}));
+    await Promise.all([dbSet('buyUK',D.buyUK),dbSet('pack',D.pack),dbSet('buyTH',D.buyTH),dbSet('contacts',D.contacts),dbSet('keyInfo',D.keyInfo),dbSet('advice',D.advice),dbSet('notes',D.notes)]);
+    keys.forEach(k=>lastKnown[k]=JSON.stringify(D[k]));
+  }
+  renderList('buyUK','buyUKList');
+  renderList('pack','packList');
+  renderList('buyTH','buyTHList');
+  renderContacts();renderKeyInfo();renderAdvice();
+  document.getElementById('bottomNav').style.display='flex';
+  setSyncDot('ok');
+  setInterval(pollAll,8000);
+}
+init();
+</script>
+</body>
+</html>
